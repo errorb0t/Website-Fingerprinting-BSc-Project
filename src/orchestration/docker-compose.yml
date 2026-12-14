@@ -1,0 +1,42 @@
+services:
+  client-firefox:
+    container_name: client-firefox
+    build:
+      context: ./client-firefox
+    environment:
+      WF_IP: "${WF_IP:?Set WF_IP to the remote capture host IPv4 address}"
+    volumes:
+      - ./shared:/shared
+      - ./data:/data
+      - ./wg0.conf:/run/wireguard/wg0.conf:ro
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+
+  client-tor:
+    container_name: client-tor
+    build:
+      context: ./client-tor
+    environment:
+      WF_IP: "${WF_IP:?Set WF_IP to the remote capture host IPv4 address}"
+    volumes:
+      - ./shared:/shared
+      - ./data:/data
+
+  master:
+    container_name: wf-master
+    build:
+      context: ./master
+    environment:
+      - "WF_IP=${WF_IP:?Set WF_IP to the remote capture host IPv4 address}"
+      - "WEATHER_LATITUDE=${WEATHER_LATITUDE:-51.489571}"
+      - "WEATHER_LONGITUDE=${WEATHER_LONGITUDE:-7.406457}"
+      - "WEATHER_AIRPORT_CODES=${WEATHER_AIRPORT_CODES:-EDLW}"
+    volumes:
+      - ./shared:/shared
+      - ./data:/data
+      - ./.ssh:/root/.ssh/
+    depends_on:
+      - client-firefox
+      - client-tor

@@ -1,0 +1,10 @@
+.ssh/
+*.tar.gz
+*.tar.xz
+tor-browser/
+venv/
+*.sqlite
+wg0.conf
+wg_show
+*.sslkeys
+*.pcap
